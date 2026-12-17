@@ -226,6 +226,34 @@ class TestSLAOracle(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.oracle.probe_service("api-1")
 
+    def test_classify_incident_criteria_requires_severity_to_match_status_text(self):
+        self.oracle.register_service("rpc-check", "https://rpc.example.com/health", "ok")
+        self.gl_mod.gl.nondet.web.get_handler = (
+            lambda url: types.SimpleNamespace(status=503, body=b"Down")
+        )
+        self.assertEqual(self.oracle.probe_service("rpc-check"), "DEGRADED")
+
+        captured = {}
+
+        def capture_handler(fn, task, criteria):
+            captured["context"] = fn()
+            captured["task"] = task
+            captured["criteria"] = criteria
+            return '{"severity": "OPERATIONAL", "summary": "Status page reports all systems operational."}'
+
+        self.gl_mod.gl.nondet.web.render_handler = (
+            lambda url, mode="text": "All systems are operational."
+        )
+        self.gl_mod.gl.eq_principle.non_comparative_handler = capture_handler
+
+        sev = self.oracle.classify_incident("rpc-check", "https://status.example.com")
+        self.assertEqual(sev, "OPERATIONAL")
+        self.assertIn("all systems are operational", captured["context"].lower())
+        self.assertIn("severity", captured["criteria"].lower())
+        self.assertIn("must accurately match", captured["criteria"].lower())
+        self.assertIn("must be operational", captured["criteria"].lower())
+        self.assertIn("major_outage", captured["criteria"].lower())
+
 
 if __name__ == "__main__":
     unittest.main()

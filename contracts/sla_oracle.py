@@ -232,7 +232,12 @@ class SLAOracle(gl.Contract):
             return snippet
 
         task_prompt = (
-            "Read the provided service status page text and classify the current incident. "
+            "Read the provided service status page text and classify the operational state reported on that status page. "
+            "Base 'severity' strictly on the provided status page text (not external assumptions):\n"
+            "- OPERATIONAL: status text says all systems are operational / normal / no active incident.\n"
+            "- MAINTENANCE: status text reports scheduled or active maintenance.\n"
+            "- PARTIAL_OUTAGE: status text reports degraded performance or partial outage.\n"
+            "- MAJOR_OUTAGE: status text reports a major or widespread outage / service down.\n"
             "Respond ONLY with valid JSON matching: "
             '{"severity": "MAJOR_OUTAGE" | "PARTIAL_OUTAGE" | "MAINTENANCE" | "OPERATIONAL", '
             '"summary": "<concise factual summary under 160 characters>"}.'
@@ -240,7 +245,11 @@ class SLAOracle(gl.Contract):
         criteria_prompt = (
             "- Response must be valid JSON with keys 'severity' and 'summary'.\n"
             "- 'severity' must be one of MAJOR_OUTAGE, PARTIAL_OUTAGE, MAINTENANCE, OPERATIONAL.\n"
-            "- 'summary' must be concise (<= 160 chars) and factually consistent with the provided status text."
+            "- 'severity' MUST accurately match the operational state described in the provided status text "
+            "(if the status text says all systems are operational with no incident, 'severity' MUST be OPERATIONAL "
+            "and MUST be rejected if it is MAJOR_OUTAGE, PARTIAL_OUTAGE, or MAINTENANCE; MAJOR_OUTAGE requires text indicating a major/widespread outage; "
+            "PARTIAL_OUTAGE requires text indicating degraded/partial service disruption; MAINTENANCE requires text indicating scheduled or active maintenance).\n"
+            "- 'summary' must be concise (<= 160 chars), non-empty, and factually consistent with both the provided status text and the chosen 'severity'."
         )
 
         raw_classification = gl.eq_principle.prompt_non_comparative(
