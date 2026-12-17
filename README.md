@@ -50,12 +50,12 @@ python3 -m unittest discover -s tests -v
 ## Live Studio Deployment
 
 - **Network:** GenLayer Studio (`v0.123.9`, Full Consensus)
-- **Contract Address:** `0xBf4F75fD3D21240120b94cC965295D298b9A96dB`
-- **Explorer:** https://explorer-studio.genlayer.com/address/0xBf4F75fD3D21240120b94cC965295D298b9A96dB
-- **Deploy Tx:** `0x9ff9f325145facd304fc7965590d87287f46f923e9611438d60d5614f11a93d4`
+- **Contract Address:** `0xc5636D0cD338418D60Ff4280964c1065056D7063`
+- **Explorer:** https://explorer-studio.genlayer.com/address/0xc5636D0cD338418D60Ff4280964c1065056D7063
+- **Deploy Tx:** `0x99c029552cd99841068f2366f756d8b8071944cc4933fee930027b58cf5bebe3`
 - **Verified Calls:**
-  - `register_service("example-org", "https://example.org", "Example Domain")`: `0x64c4553a761aec6d55c560aa165d6477236cacde3a56cfdd92916110b38f977a`
-  - `probe_service("example-org")`: `0x3759ce5d1caa990d67b76670f222813631333a1ccd4a69669c943b437878761e` (`status: HEALTHY`, `uptime_bps: 10000`)
+  - `register_service("example-org", "https://example.org", "Example Domain")`: `0x83b0390424b9e80fb3c8574f99765cf6680d10a47534671bb00de71dbcfebf73`
+  - `probe_service("example-org")`: `0xcd41d7dc314383d4f2c7ab2828da64a81d2528d859a0e10dcef1210417f227a9` (`status: HEALTHY`, `uptime_bps: 10000`)
 
 ## Limitations
 
